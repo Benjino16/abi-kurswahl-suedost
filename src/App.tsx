@@ -4,10 +4,11 @@ import { Notenrechner } from './components/Notenrechner'
 import { RegelStatus } from './components/RegelStatus'
 import { SlotKarte } from './components/SlotKarte'
 import { KurswahlUebersicht } from './components/Uebersicht'
+import { JAHRGAENGE, jahrgang } from './domain/jahrgaenge'
 import { GEWICHT, leerePunkte } from './domain/noten'
 import { istVervollstaendigbar } from './domain/solver'
 import { KATEGORIEN, SLOTS, leereWahl, type SlotId } from './domain/types'
-import { normalisiere, useGespeicherterZustand, type Ansicht, type Modus } from './zustand'
+import { normalisiere, useGespeicherterZustand, wechsleJahrgang, type Ansicht, type Modus } from './zustand'
 
 const TABS: { id: Ansicht; label: string }[] = [
   { id: 'wahl', label: 'Kurswahl' },
@@ -31,10 +32,11 @@ const NOTEN_HINWEIS = `Stelle für jeden Kurs deine (erwartete) Note ein. Gerech
 
 function App() {
   const [zustand, setZustand] = useGespeicherterZustand()
-  const { modus, ansicht, wahl, punkte, skala } = zustand
+  const { abitur, modus, ansicht, wahl, punkte, skala } = zustand
+  const j = jahrgang(abitur)
 
-  const anzeige = useMemo(() => (modus === 'gefuehrt' ? gefuehrteAnzeige(wahl) : freieAnzeige()), [modus, wahl])
-  const sackgasse = ansicht === 'wahl' && modus === 'gefuehrt' && !istVervollstaendigbar(wahl)
+  const anzeige = useMemo(() => (modus === 'gefuehrt' ? gefuehrteAnzeige(j, wahl) : freieAnzeige(j)), [j, modus, wahl])
+  const sackgasse = ansicht === 'wahl' && modus === 'gefuehrt' && !istVervollstaendigbar(j, wahl)
 
   const waehle = (slot: SlotId, id: string | null) => setZustand((z) => ({ ...z, wahl: { ...z.wahl, [slot]: id } }))
   const setAnsicht = (a: Ansicht) => setZustand((z) => ({ ...z, ansicht: a }))
@@ -132,6 +134,19 @@ function App() {
           )}
         </>
       )}
+
+      <footer className="jahrgang">
+        <label>
+          Kursangebot für das Abitur{' '}
+          <select value={abitur} onChange={(e) => setZustand((z) => wechsleJahrgang(z, Number(e.target.value)))}>
+            {JAHRGAENGE.map((jg) => (
+              <option key={jg.abitur} value={jg.abitur}>
+                {jg.abitur}
+              </option>
+            ))}
+          </select>
+        </label>
+      </footer>
     </main>
   )
 }

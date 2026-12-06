@@ -1,19 +1,20 @@
 import { FAECHER, sortiert } from './faecher'
 import { pruefeWahl } from './regeln'
-import { KATEGORIEN, SLOTS, leereWahl, type Kategorie, type Slot, type SlotId, type Wahl } from './types'
+import { KATEGORIEN, SLOTS, leereWahl, type Jahrgang, type Kategorie, type Slot, type SlotId, type Wahl } from './types'
 
-/** Fach-IDs, die in der Kursart des Slots angeboten werden. */
-export const angebotFuer = (slot: Slot): string[] =>
-  FAECHER.filter((f) => f.angebot.includes(slot.kategorie)).map((f) => f.id)
+/** Fach-IDs, die im Jahrgang in der Kursart des Slots angeboten werden. */
+export const angebotFuer = (jahrgang: Jahrgang, slot: Slot): string[] =>
+  FAECHER.filter((f) => jahrgang.angebot[f.id]?.includes(slot.kategorie)).map((f) => f.id)
 
-let cache: Wahl[] | null = null
+const cache = new WeakMap<Jahrgang, Wahl[]>()
 
 /**
  * Alle vollständigen, regelkonformen Wahlen. Der Suchraum ist klein genug
  * (wenige Fächer pro Slot), um ihn einmalig komplett aufzuzählen.
  */
-export function alleGueltigenWahlen(): Wahl[] {
-  if (cache) return cache
+export function alleGueltigenWahlen(jahrgang: Jahrgang): Wahl[] {
+  const vorhanden = cache.get(jahrgang)
+  if (vorhanden) return vorhanden
   const ergebnis: Wahl[] = []
   const aktuell = leereWahl()
   const belegt = new Set<string>()
@@ -24,7 +25,7 @@ export function alleGueltigenWahlen(): Wahl[] {
       return
     }
     const slot = SLOTS[i]
-    for (const id of angebotFuer(slot)) {
+    for (const id of angebotFuer(jahrgang, slot)) {
       if (belegt.has(id)) continue
       aktuell[slot.id] = id
       belegt.add(id)
@@ -35,7 +36,7 @@ export function alleGueltigenWahlen(): Wahl[] {
   }
 
   belege(0)
-  cache = ergebnis
+  cache.set(jahrgang, ergebnis)
   return ergebnis
 }
 
@@ -44,11 +45,11 @@ export function alleGueltigenWahlen(): Wahl[] {
  * Entscheidungen noch zu einer gültigen Gesamtwahl ergänzen lassen. Der eigene
  * Wert eines Slots wird dabei ignoriert, damit er sich jederzeit ändern lässt.
  */
-export function moeglicheFaecher(wahl: Wahl, gueltig = alleGueltigenWahlen()): Record<SlotId, Set<string>> {
+export function moeglicheFaecher(jahrgang: Jahrgang, wahl: Wahl): Record<SlotId, Set<string>> {
   const moeglich = Object.fromEntries(SLOTS.map((s) => [s.id, new Set<string>()])) as Record<SlotId, Set<string>>
   const gesetzt = SLOTS.filter((s) => wahl[s.id] !== null)
 
-  for (const kandidat of gueltig) {
+  for (const kandidat of alleGueltigenWahlen(jahrgang)) {
     // Weicht der Kandidat in genau einem gesetzten Slot ab, ist er nur für diesen Slot eine Alternative.
     let abweichung: SlotId | null = null
     let zuViele = false
@@ -93,25 +94,27 @@ export function kleinsteGruppe(kandidaten: Wahl[], a: SlotId, b: SlotId, bevorzu
   return new Set(faecher)
 }
 
-let pflichtCache: { kategorie: Kategorie; fach: string }[] | null = null
+const pflichtCache = new WeakMap<Jahrgang, { kategorie: Kategorie; fach: string }[]>()
 
 /** Fächer, die unabhängig von jeder Auswahl in einer bestimmten Kursart belegt werden müssen. */
-export function statischePflichtfaecher() {
-  if (pflichtCache) return pflichtCache
-  const gueltig = alleGueltigenWahlen()
-  pflichtCache = KATEGORIEN.flatMap((k) => {
+export function statischePflichtfaecher(jahrgang: Jahrgang) {
+  const vorhanden = pflichtCache.get(jahrgang)
+  if (vorhanden) return vorhanden
+  const gueltig = alleGueltigenWahlen(jahrgang)
+  const pflicht = KATEGORIEN.flatMap((k) => {
     const slots = SLOTS.filter((s) => s.kategorie === k.id)
     return FAECHER.filter(
       (f) => gueltig.length > 0 && gueltig.every((v) => slots.some((s) => v[s.id] === f.id)),
     ).map((f) => ({ kategorie: k.id, fach: f.id }))
   })
-  return pflichtCache
+  pflichtCache.set(jahrgang, pflicht)
+  return pflicht
 }
 
 /** Trägt statische Pflichtfächer in den ersten freien Slot ihrer Kursart ein. */
-export function ergaenzePflicht(wahl: Wahl): Wahl {
+export function ergaenzePflicht(jahrgang: Jahrgang, wahl: Wahl): Wahl {
   const neu = { ...wahl }
-  for (const { kategorie, fach } of statischePflichtfaecher()) {
+  for (const { kategorie, fach } of statischePflichtfaecher(jahrgang)) {
     if (Object.values(neu).includes(fach)) continue
     const frei = SLOTS.find((s) => s.kategorie === kategorie && neu[s.id] === null)
     if (frei) neu[frei.id] = fach
@@ -120,5 +123,5 @@ export function ergaenzePflicht(wahl: Wahl): Wahl {
 }
 
 /** Lässt sich die (Teil-)Wahl noch regelkonform vervollständigen? */
-export const istVervollstaendigbar = (wahl: Wahl, gueltig = alleGueltigenWahlen()) =>
-  gueltig.some((k) => SLOTS.every((s) => wahl[s.id] === null || k[s.id] === wahl[s.id]))
+export const istVervollstaendigbar = (jahrgang: Jahrgang, wahl: Wahl) =>
+  alleGueltigenWahlen(jahrgang).some((k) => SLOTS.every((s) => wahl[s.id] === null || k[s.id] === wahl[s.id]))

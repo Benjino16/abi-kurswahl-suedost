@@ -1,29 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import { gefuehrteAnzeige } from './anzeige'
 import { ergaenzePflicht, statischePflichtfaecher } from './domain/solver'
+import { TEST_JAHRGANG as J } from './domain/testJahrgang'
 import { leereWahl, type Wahl } from './domain/types'
 
-const start = () => ergaenzePflicht(leereWahl())
+const start = () => ergaenzePflicht(J, leereWahl())
 const optionen = (wahl: Wahl) => {
-  const a = gefuehrteAnzeige(wahl)
+  const a = gefuehrteAnzeige(J, wahl)
   return (slot: keyof Wahl) => a[slot].optionen
 }
 
 describe('statische Pflicht', () => {
   it('erkennt Russisch als festes mGK-Fach', () => {
-    expect(statischePflichtfaecher()).toEqual([{ kategorie: 'mgk', fach: 'russisch' }])
+    expect(statischePflichtfaecher(J)).toEqual([{ kategorie: 'mgk', fach: 'russisch' }])
   })
 
   it('trägt Russisch in den oberen mGK ein und sperrt ihn', () => {
     const wahl = start()
     expect(wahl.mgk1).toBe('russisch')
-    const a = gefuehrteAnzeige(wahl)
+    const a = gefuehrteAnzeige(J, wahl)
     expect(a.mgk1).toMatchObject({ optionen: ['russisch'], gesperrt: true })
     expect(a.mgk2.optionen).not.toContain('russisch')
   })
 
   it('belässt Russisch im unteren mGK, wenn es dort schon steht', () => {
-    expect(ergaenzePflicht({ ...leereWahl(), mgk2: 'russisch' }).mgk1).toBeNull()
+    expect(ergaenzePflicht(J, { ...leereWahl(), mgk2: 'russisch' }).mgk1).toBeNull()
   })
 })
 
@@ -32,7 +33,7 @@ describe('gefuehrteAnzeige', () => {
     const o = optionen(start())
     expect(o('lk1')).toEqual(['deutsch', 'englisch', 'mathe'])
     expect(o('lk2')).toEqual(['deutsch', 'englisch', 'kunst', 'mathe', 'biologie', 'chemie'])
-    expect(gefuehrteAnzeige(start()).lk1.info).toMatch(/Deutsch, Englisch oder Mathematik/)
+    expect(gefuehrteAnzeige(J, start()).lk1.info).toMatch(/Deutsch, Englisch oder Mathematik/)
   })
 
   it('macht den unteren Slot zum begrenzten, wenn dort ein Gruppenfach gewählt wird', () => {

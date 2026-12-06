@@ -6,7 +6,7 @@ import {
   moeglicheFaecher,
   statischePflichtfaecher,
 } from './domain/solver'
-import { KATEGORIEN, SLOTS, type SlotId, type Wahl } from './domain/types'
+import { KATEGORIEN, SLOTS, type Jahrgang, type SlotId, type Wahl } from './domain/types'
 
 export interface SlotAnzeige {
   optionen: string[]
@@ -17,8 +17,8 @@ export interface SlotAnzeige {
 export type Anzeige = Record<SlotId, SlotAnzeige>
 
 /** Freie Wahl: jeder Slot zeigt das komplette Angebot seiner Kursart. */
-export const freieAnzeige = (): Anzeige =>
-  Object.fromEntries(SLOTS.map((s) => [s.id, { optionen: angebotFuer(s) }])) as Anzeige
+export const freieAnzeige = (jahrgang: Jahrgang): Anzeige =>
+  Object.fromEntries(SLOTS.map((s) => [s.id, { optionen: angebotFuer(jahrgang, s) }])) as Anzeige
 
 /**
  * Geführte Wahl: nur Fächer, die sich noch regelkonform ergänzen lassen. Zusätzlich
@@ -26,9 +26,9 @@ export const freieAnzeige = (): Anzeige =>
  * gültigen Wahl mindestens ein Fach in dieser Kursart vorkommt. Begrenzt wird der
  * Slot, der ein Fach dieser Gruppe trägt bzw. tragen muss – sonst der obere.
  */
-export function gefuehrteAnzeige(wahl: Wahl): Anzeige {
-  const gueltig = alleGueltigenWahlen()
-  const moeglich = moeglicheFaecher(wahl, gueltig)
+export function gefuehrteAnzeige(jahrgang: Jahrgang, wahl: Wahl): Anzeige {
+  const gueltig = alleGueltigenWahlen(jahrgang)
+  const moeglich = moeglicheFaecher(jahrgang, wahl)
   const optionen = Object.fromEntries(SLOTS.map((s) => [s.id, sortiert(moeglich[s.id])])) as Record<SlotId, string[]>
   const gruppenInfo: Partial<Record<SlotId, string>> = {}
 
@@ -66,7 +66,7 @@ export function gefuehrteAnzeige(wahl: Wahl): Anzeige {
   }
 
   const gesperrt = new Set(
-    statischePflichtfaecher().flatMap(({ kategorie, fach: id }) =>
+    statischePflichtfaecher(jahrgang).flatMap(({ kategorie, fach: id }) =>
       SLOTS.filter((s) => s.kategorie === kategorie && wahl[s.id] === id).map((s) => s.id),
     ),
   )

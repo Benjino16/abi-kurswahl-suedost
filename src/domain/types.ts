@@ -39,11 +39,15 @@ export interface Fach {
   id: string
   name: string
   aufgabenfeld: Aufgabenfeld
-  /** In welchen Kursarten das Fach angeboten wird. */
-  angebot: Kategorie[]
   fremdsprache?: boolean
   gesellschaftswissenschaft?: boolean
   naturwissenschaft?: boolean
+}
+
+/** Kursangebot eines Abiturjahrgangs: pro Fach-ID die Kursarten, in denen das Fach angeboten wird. */
+export interface Jahrgang {
+  abitur: number
+  angebot: Record<string, Kategorie[]>
 }
 
 /** Pro Slot die gewählte Fach-ID (oder `null`, wenn noch leer). */

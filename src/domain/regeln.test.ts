@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pruefeWahl } from './regeln'
 import { alleGueltigenWahlen, istVervollstaendigbar, moeglicheFaecher } from './solver'
+import { TEST_JAHRGANG as J } from './testJahrgang'
 import { leereWahl, type Wahl } from './types'
 
 const gueltig: Wahl = {
@@ -63,40 +64,40 @@ describe('pruefeWahl', () => {
 
 describe('solver', () => {
   it('findet gültige Wahlen, die alle die Regeln erfüllen', () => {
-    const alle = alleGueltigenWahlen()
+    const alle = alleGueltigenWahlen(J)
     expect(alle.length).toBeGreaterThan(0)
     expect(alle.every((w) => pruefeWahl(w).length === 0)).toBe(true)
   })
 
   it('bietet Russisch nur im mündlichen GK an', () => {
-    const m = moeglicheFaecher(leereWahl())
+    const m = moeglicheFaecher(J, leereWahl())
     expect(m.mgk1.has('russisch')).toBe(true)
     expect(m.lk1.has('russisch')).toBe(false)
   })
 
   it('erzwingt nach Biologie-LK ein Kernfach als zweiten LK', () => {
-    const m = moeglicheFaecher({ ...leereWahl(), lk1: 'biologie' })
+    const m = moeglicheFaecher(J, { ...leereWahl(), lk1: 'biologie' })
     expect([...m.lk2].sort()).toEqual(['deutsch', 'englisch', 'mathe'])
   })
 
   it('bietet nach Kunst-LK nur Kernfächer als zweiten LK an', () => {
-    expect(moeglicheFaecher(leereWahl()).lk1.has('kunst')).toBe(true)
-    const m = moeglicheFaecher({ ...leereWahl(), lk1: 'kunst' })
+    expect(moeglicheFaecher(J, leereWahl()).lk1.has('kunst')).toBe(true)
+    const m = moeglicheFaecher(J, { ...leereWahl(), lk1: 'kunst' })
     expect([...m.lk2].sort()).toEqual(['deutsch', 'englisch', 'mathe'])
   })
 
   it('erlaubt im eigenen Slot weiterhin Alternativen', () => {
-    const m = moeglicheFaecher({ ...leereWahl(), lk1: 'biologie' })
+    const m = moeglicheFaecher(J, { ...leereWahl(), lk1: 'biologie' })
     expect(m.lk1.size).toBeGreaterThan(1)
   })
 
   it('lässt nach Englisch im mGK nur noch Russisch als zweiten mGK zu', () => {
-    const m = moeglicheFaecher({ ...leereWahl(), mgk1: 'englisch' })
+    const m = moeglicheFaecher(J, { ...leereWahl(), mgk1: 'englisch' })
     expect([...m.mgk2]).toEqual(['russisch'])
   })
 
   it('erkennt nicht mehr vervollständigbare Teilwahlen', () => {
-    expect(istVervollstaendigbar({ ...leereWahl(), mgk1: 'politik', mgk2: 'geografie' })).toBe(false)
-    expect(istVervollstaendigbar({ ...leereWahl(), lk1: 'mathe' })).toBe(true)
+    expect(istVervollstaendigbar(J, { ...leereWahl(), mgk1: 'politik', mgk2: 'geografie' })).toBe(false)
+    expect(istVervollstaendigbar(J, { ...leereWahl(), lk1: 'mathe' })).toBe(true)
   })
 })

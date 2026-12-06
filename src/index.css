@@ -84,6 +84,22 @@ button:focus-visible {
   color: var(--muted);
 }
 
+.jahrgang {
+  margin-top: 2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.jahrgang select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.1rem 0.3rem;
+}
+
 /* Steuerung */
 
 .steuerung {
