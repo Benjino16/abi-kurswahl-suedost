@@ -1,18 +1,21 @@
 :root {
-  --bg: #f7f6fb;
-  --surface: #ffffff;
-  --chip: #f2effa;
-  --text: #1f1b2e;
-  --muted: #6b6684;
-  --border: #e4e0ef;
+  /* light-dark() folgt color-scheme: ohne Wahl dem System, sonst dem Farbschema-Knopf (data-theme). */
+  --bg: light-dark(#f7f6fb, #13111c);
+  --surface: light-dark(#ffffff, #1c1929);
+  --chip: light-dark(#f2effa, #27233a);
+  --text: light-dark(#1f1b2e, #ece9f7);
+  --muted: light-dark(#6b6684, #a39eba);
+  --border: light-dark(#e4e0ef, #342f4a);
   --accent: #7c3aed;
-  --accent-strong: #6d28d9;
+  /* Im Dunkeln als Textfarbe genutzt, daher dort deutlich heller als --accent. */
+  --accent-strong: light-dark(#6d28d9, #c4b5fd);
   --on-accent: #ffffff;
-  --shadow: 0 1px 2px rgb(40 24 90 / 0.04), 0 2px 8px rgb(40 24 90 / 0.05);
-  --ok: #1d7a44;
-  --ok-bg: #e7f5ec;
-  --error: #c0262d;
-  --error-bg: #fdecec;
+  --shadow:
+    0 1px 2px light-dark(rgb(40 24 90 / 0.04), transparent), 0 2px 8px light-dark(rgb(40 24 90 / 0.05), transparent);
+  --ok: light-dark(#1d7a44, #7ddc9f);
+  --ok-bg: light-dark(#e7f5ec, #16291f);
+  --error: light-dark(#c0262d, #fca5a5);
+  --error-bg: light-dark(#fdecec, #3a1a20);
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -20,24 +23,12 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13111c;
-    --surface: #1c1929;
-    --chip: #27233a;
-    --text: #ece9f7;
-    --muted: #a39eba;
-    --border: #342f4a;
-    --accent: #7c3aed;
-    /* Im Dunkeln als Textfarbe genutzt, daher deutlich heller als --accent. */
-    --accent-strong: #c4b5fd;
-    --on-accent: #ffffff;
-    --shadow: none;
-    --ok: #7ddc9f;
-    --ok-bg: #16291f;
-    --error: #fca5a5;
-    --error-bg: #3a1a20;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -83,6 +74,42 @@ button:focus-visible {
   padding: 0.1rem 0.3rem;
 }
 
+/* Hinweisleiste für ältere Jahrgänge; bleibt beim Scrollen oben sichtbar. */
+.altes-jahr {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.altes-jahr button {
+  padding: 0.25rem 0.85rem;
+  min-height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--on-accent) 60%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.altes-jahr button:hover {
+  background: color-mix(in srgb, var(--on-accent) 15%, transparent);
+}
+
+.altes-jahr button:focus-visible {
+  outline-color: var(--on-accent);
+}
+
 /* Steuerung */
 
 .steuerung {
@@ -121,6 +148,30 @@ button:focus-visible {
   min-height: 3rem;
   font-size: 1.1rem;
   white-space: nowrap;
+}
+
+.aktionen {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.farbschema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.farbschema:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
 }
 
 .zuruecksetzen {
@@ -165,6 +216,26 @@ button:focus-visible {
 
   .zuruecksetzen {
     padding: 0.45rem 0.8rem;
+  }
+}
+
+/* Beim Schmalerwerden: erst Farbschema-Knopf nur als Symbol (gemessen ~610px), dann „Zurücksetzen“ als ↺ (36rem),
+   und erst wenn auch dann kein Platz mehr ist (gemessen ~370px), fällt der Farbschema-Knopf weg. */
+@media (max-width: 38.5rem) {
+  .farbschema {
+    width: 2.5rem;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .farbschema-text {
+    display: none;
+  }
+}
+
+@media (max-width: 23.25rem) {
+  .farbschema {
+    display: none;
   }
 }
 
@@ -476,6 +547,44 @@ button:focus-visible {
 .uebersicht-status.fehler {
   background: var(--error-bg);
   color: var(--error);
+}
+
+/* Hinweis beim ersten Besuch */
+
+.hinweis h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.hinweis p {
+  margin: 0.75rem 0 0;
+}
+
+.hinweis a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.kontakt-knopf {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.kontakt-knopf:hover {
+  color: var(--accent-strong);
+}
+
+.hinweis ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.6rem;
 }
 
 /* Notenrechner */

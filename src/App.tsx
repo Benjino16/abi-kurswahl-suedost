@@ -1,9 +1,12 @@
 import { useMemo, type ReactNode } from 'react'
 import { gefuehrteAnzeige } from './anzeige'
+import { FarbschemaKnopf } from './components/FarbschemaKnopf'
+import { Hinweis } from './components/Hinweis'
+import { Kontakt } from './components/Kontakt'
 import { Notenrechner } from './components/Notenrechner'
 import { SlotKarte } from './components/SlotKarte'
 import { KurswahlUebersicht } from './components/Uebersicht'
-import { JAHRGAENGE, jahrgang } from './domain/jahrgaenge'
+import { AKTUELL, JAHRGAENGE, jahrgang } from './domain/jahrgaenge'
 import { leerePunkte } from './domain/noten'
 import { istVervollstaendigbar } from './domain/solver'
 import { KATEGORIEN, SLOTS, leereWahl, type SlotId } from './domain/types'
@@ -40,80 +43,99 @@ function App() {
       : SLOTS.some((s) => wahl[s.id] !== grundzustand[s.id])
 
   return (
-    <main>
-      <div className="steuerung">
-        <div className="modus tabs" role="group" aria-label="Ansicht">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" aria-pressed={ansicht === t.id} onClick={() => setAnsicht(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="zuruecksetzen"
-          aria-label="Zurücksetzen"
-          onClick={zuruecksetzen}
-          disabled={!hatAuswahl}
-        >
-          <span className="nur-breit">Zurücksetzen</span>
-          <span className="nur-schmal" aria-hidden="true">
-            ↺
+    <>
+      {abitur !== AKTUELL.abitur && (
+        <div className="altes-jahr" role="status">
+          <span>
+            Du siehst das Kursangebot des <strong>älteren Abiturjahrgangs {abitur}</strong>.
           </span>
-        </button>
-      </div>
-
-      {ansicht === 'noten' ? (
-        <Notenrechner
-          wahl={wahl}
-          punkte={punkte}
-          skala={skala}
-          onPunkte={(slot, p) => setZustand((z) => ({ ...z, punkte: { ...z.punkte, [slot]: p } }))}
-          onSkala={(s) => setZustand((z) => ({ ...z, skala: s }))}
-        />
-      ) : (
-        <>
-          {sackgasse && (
-            <div className="sackgasse" role="alert">
-              Deine aktuelle Auswahl lässt sich nicht mehr regelkonform vervollständigen. Entferne einzelne Fächer oder
-              setze die Wahl zurück.
-            </div>
-          )}
-
-          <div className="raster">
-            {KATEGORIEN.map((k) => (
-              <section key={k.id} className="kategorie">
-                <h2>{k.label}</h2>
-                {SLOTS.filter((s) => s.kategorie === k.id).map((slot) => (
-                  <SlotKarte
-                    key={slot.id}
-                    slot={slot}
-                    gewaehlt={wahl[slot.id]}
-                    anzeige={anzeige[slot.id]}
-                    onWaehle={(id) => waehle(slot.id, id)}
-                  />
-                ))}
-              </section>
-            ))}
-          </div>
-
-          <KurswahlUebersicht wahl={wahl} jahrgang={j} />
-        </>
+          <button type="button" onClick={() => setZustand((z) => wechsleJahrgang(z, AKTUELL.abitur))}>
+            Zu {AKTUELL.abitur} wechseln
+          </button>
+        </div>
       )}
 
-      <footer className="jahrgang">
-        <label>
-          Kursangebot für das Abitur{' '}
-          <select value={abitur} onChange={(e) => setZustand((z) => wechsleJahrgang(z, Number(e.target.value)))}>
-            {JAHRGAENGE.map((jg) => (
-              <option key={jg.abitur} value={jg.abitur}>
-                {jg.abitur}
-              </option>
+      <main>
+        <Hinweis abitur={abitur} />
+
+        <div className="steuerung">
+          <div className="modus tabs" role="group" aria-label="Ansicht">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" aria-pressed={ansicht === t.id} onClick={() => setAnsicht(t.id)}>
+                {t.label}
+              </button>
             ))}
-          </select>
-        </label>
-      </footer>
-    </main>
+          </div>
+          <div className="aktionen">
+            <FarbschemaKnopf />
+            <button
+              type="button"
+              className="zuruecksetzen"
+              aria-label="Zurücksetzen"
+              onClick={zuruecksetzen}
+              disabled={!hatAuswahl}
+            >
+              <span className="nur-breit">Zurücksetzen</span>
+              <span className="nur-schmal" aria-hidden="true">
+                ↺
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {ansicht === 'noten' ? (
+          <Notenrechner
+            wahl={wahl}
+            punkte={punkte}
+            skala={skala}
+            onPunkte={(slot, p) => setZustand((z) => ({ ...z, punkte: { ...z.punkte, [slot]: p } }))}
+            onSkala={(s) => setZustand((z) => ({ ...z, skala: s }))}
+          />
+        ) : (
+          <>
+            {sackgasse && (
+              <div className="sackgasse" role="alert">
+                Deine aktuelle Auswahl lässt sich nicht mehr regelkonform vervollständigen. Entferne einzelne Fächer oder
+                setze die Wahl zurück.
+              </div>
+            )}
+
+            <div className="raster">
+              {KATEGORIEN.map((k) => (
+                <section key={k.id} className="kategorie">
+                  <h2>{k.label}</h2>
+                  {SLOTS.filter((s) => s.kategorie === k.id).map((slot) => (
+                    <SlotKarte
+                      key={slot.id}
+                      slot={slot}
+                      gewaehlt={wahl[slot.id]}
+                      anzeige={anzeige[slot.id]}
+                      onWaehle={(id) => waehle(slot.id, id)}
+                    />
+                  ))}
+                </section>
+              ))}
+            </div>
+
+            <KurswahlUebersicht wahl={wahl} jahrgang={j} />
+          </>
+        )}
+
+        <footer className="jahrgang">
+          <label>
+            Kursangebot für das Abitur{' '}
+            <select value={abitur} onChange={(e) => setZustand((z) => wechsleJahrgang(z, Number(e.target.value)))}>
+              {JAHRGAENGE.map((jg) => (
+                <option key={jg.abitur} value={jg.abitur}>
+                  {jg.abitur}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Kontakt abitur={abitur} />
+        </footer>
+      </main>
+    </>
   )
 }
 
