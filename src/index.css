@@ -1,18 +1,18 @@
 :root {
-  --bg: #fdf8ec;
-  --surface: #fffdf7;
-  --chip: #fbf0d4;
-  --text: #2d2618;
-  --muted: #7b6b4d;
-  --border: #ecdcb5;
-  --accent: #f1b81f;
-  --accent-strong: #c98e00;
-  --on-accent: #2d2618;
-  --marker: #ffdd6e;
-  --ok: #3e7c37;
-  --ok-bg: #eaf3df;
-  --error: #b2402a;
-  --error-bg: #fbe6de;
+  --bg: #f7f6fb;
+  --surface: #ffffff;
+  --chip: #f2effa;
+  --text: #1f1b2e;
+  --muted: #6b6684;
+  --border: #e4e0ef;
+  --accent: #7c3aed;
+  --accent-strong: #6d28d9;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(40 24 90 / 0.04), 0 2px 8px rgb(40 24 90 / 0.05);
+  --ok: #1d7a44;
+  --ok-bg: #e7f5ec;
+  --error: #c0262d;
+  --error-bg: #fdecec;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -22,20 +22,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1710;
-    --surface: #251f16;
-    --chip: #322a1d;
-    --text: #f5ecd8;
-    --muted: #b6a583;
-    --border: #463b28;
-    --accent: #f2bb2a;
-    --accent-strong: #ffd25e;
-    --on-accent: #2d2618;
-    --marker: #8a6a12;
-    --ok: #9bd08f;
-    --ok-bg: #233020;
-    --error: #f39a82;
-    --error-bg: #3a231c;
+    --bg: #13111c;
+    --surface: #1c1929;
+    --chip: #27233a;
+    --text: #ece9f7;
+    --muted: #a39eba;
+    --border: #342f4a;
+    --accent: #7c3aed;
+    /* Im Dunkeln als Textfarbe genutzt, daher deutlich heller als --accent. */
+    --accent-strong: #c4b5fd;
+    --on-accent: #ffffff;
+    --shadow: none;
+    --ok: #7ddc9f;
+    --ok-bg: #16291f;
+    --error: #fca5a5;
+    --error-bg: #3a1a20;
   }
 }
 
@@ -98,6 +99,7 @@ button:focus-visible {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .modus button {
@@ -205,11 +207,14 @@ button:focus-visible {
   border-radius: 0.875rem;
   padding: 0.75rem;
   transition: border-color 0.15s;
+  box-shadow: var(--shadow);
 }
 
 .slot.belegt {
   border-color: var(--accent);
-  box-shadow: inset 4px 0 0 var(--accent);
+  box-shadow:
+    inset 4px 0 0 var(--accent),
+    var(--shadow);
 }
 
 .slot-kopf {
@@ -537,6 +542,7 @@ button:focus-visible {
   border: 1px solid var(--border);
   border-radius: 0.875rem;
   padding: 0.75rem;
+  box-shadow: var(--shadow);
 }
 
 .kurs-name {
@@ -631,6 +637,7 @@ button:focus-visible {
   border-radius: 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow);
 }
 
 .status-ok {
