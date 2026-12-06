@@ -1,7 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { fach } from '../domain/faecher'
-import { pruefeWahl } from '../domain/regeln'
-import { KATEGORIEN, SLOTS, istVollstaendig, type Slot, type Wahl } from '../domain/types'
+import { KATEGORIEN, SLOTS, type Slot, type Wahl } from '../domain/types'
 
 export interface UebersichtStatus {
   klasse: 'ok' | 'fehler' | 'offen'
@@ -10,7 +9,7 @@ export interface UebersichtStatus {
 
 interface Props {
   titel: string
-  status: UebersichtStatus
+  status?: UebersichtStatus
   children: ReactNode
 }
 
@@ -36,7 +35,7 @@ export function Uebersicht({ titel, status, children }: Props) {
           </button>
         </div>
         {children}
-        <p className={`uebersicht-status ${status.klasse}`}>{status.text}</p>
+        {status && <p className={`uebersicht-status ${status.klasse}`}>{status.text}</p>}
       </dialog>
     </>
   )
@@ -68,17 +67,8 @@ export function UebersichtKurse({ wahl, leer = 'offen', zusatz }: KurseProps) {
 }
 
 export function KurswahlUebersicht({ wahl }: { wahl: Wahl }) {
-  const offen = SLOTS.filter((s) => wahl[s.id] === null).length
-  const verletzt = istVollstaendig(wahl) ? new Set(pruefeWahl(wahl).map((v) => v.regel.id)).size : 0
-  const status: UebersichtStatus =
-    offen > 0
-      ? { klasse: 'offen', text: offen === 1 ? 'Noch 1 Kurs offen' : `Noch ${offen} Kurse offen` }
-      : verletzt > 0
-        ? { klasse: 'fehler', text: verletzt === 1 ? 'Verletzt 1 Regel' : `Verletzt ${verletzt} Regeln` }
-        : { klasse: 'ok', text: '✓ Regelkonform' }
-
   return (
-    <Uebersicht titel="Meine Kurswahl" status={status}>
+    <Uebersicht titel="Meine Kurswahl">
       <UebersichtKurse wahl={wahl} />
     </Uebersicht>
   )

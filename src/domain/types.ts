@@ -63,5 +63,3 @@ export const leereWahl = (): Wahl => ({
   ak1: null,
   ak2: null,
 })
-
-export const istVollstaendig = (wahl: Wahl) => SLOTS.every((s) => wahl[s.id] !== null)

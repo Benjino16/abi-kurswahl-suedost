@@ -1,7 +1,6 @@
 import { fach, oderListe, sortiert } from './domain/faecher'
 import {
   alleGueltigenWahlen,
-  angebotFuer,
   kleinsteGruppe,
   moeglicheFaecher,
   statischePflichtfaecher,
@@ -15,10 +14,6 @@ export interface SlotAnzeige {
 }
 
 export type Anzeige = Record<SlotId, SlotAnzeige>
-
-/** Freie Wahl: jeder Slot zeigt das komplette Angebot seiner Kursart. */
-export const freieAnzeige = (jahrgang: Jahrgang): Anzeige =>
-  Object.fromEntries(SLOTS.map((s) => [s.id, { optionen: angebotFuer(jahrgang, s) }])) as Anzeige
 
 /**
  * Geführte Wahl: nur Fächer, die sich noch regelkonform ergänzen lassen. Zusätzlich

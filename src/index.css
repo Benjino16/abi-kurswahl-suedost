@@ -66,24 +66,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Kopf */
-
-.kopf h1 {
-  margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  line-height: 1.2;
-}
-
-.marker {
-  background: linear-gradient(transparent 55%, var(--marker) 55%);
-  padding: 0 0.1em;
-}
-
-.intro {
-  margin: 0.5rem 0 1.25rem;
-  color: var(--muted);
-}
-
 .jahrgang {
   margin-top: 2rem;
   text-align: center;
@@ -104,10 +86,10 @@ button:focus-visible {
 
 .steuerung {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 1.5rem;
 }
 
 .modus {
@@ -132,16 +114,27 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.tabs button {
+  padding: 0.6rem 1.4rem;
+  min-height: 3rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
 .zuruecksetzen {
-  border: 1px solid var(--border);
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
   background: transparent;
+  color: var(--error);
   padding: 0.45rem 1rem;
   border-radius: 999px;
   min-height: 2.5rem;
 }
 
 .zuruecksetzen:hover:not(:disabled) {
-  border-color: var(--accent-strong);
+  border-color: var(--error);
+  background: var(--error-bg);
 }
 
 .zuruecksetzen:disabled {
@@ -149,10 +142,28 @@ button:focus-visible {
   cursor: default;
 }
 
-.modus-hinweis {
-  margin: 0.75rem 0 1.25rem;
-  font-size: 0.9rem;
-  color: var(--muted);
+/* Auf schmalen Bildschirmen bleibt die Steuerung einzeilig: kürzere Beschriftungen, weniger Innenabstand. */
+.nur-schmal {
+  display: none;
+}
+
+@media (max-width: 36rem) {
+  .nur-breit {
+    display: none;
+  }
+
+  .nur-schmal {
+    display: inline;
+  }
+
+  .tabs button {
+    padding: 0.5rem 0.9rem;
+    font-size: 1rem;
+  }
+
+  .zuruecksetzen {
+    padding: 0.45rem 0.8rem;
+  }
 }
 
 .sackgasse {
@@ -327,17 +338,6 @@ button:focus-visible {
   border-color: var(--accent-strong);
   color: var(--on-accent);
   font-weight: 600;
-}
-
-.feld {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.chip[aria-pressed='true'] .feld {
-  color: inherit;
-  opacity: 0.65;
 }
 
 /* Übersicht */
@@ -646,12 +646,6 @@ button:focus-visible {
   font-size: 1.15rem;
 }
 
-.status-kopf p {
-  margin: 0.1rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
 .status-icon {
   flex: none;
   display: grid;
@@ -700,14 +694,9 @@ button:focus-visible {
   width: 1.25rem;
   text-align: center;
   font-weight: 700;
-  color: var(--muted);
 }
 
-.regel-erfuellt .regel-icon {
-  color: var(--ok);
-}
-
-.regel-verletzt .regel-icon,
+.regel-icon,
 .meldungen {
   color: var(--error);
 }
@@ -717,8 +706,3 @@ button:focus-visible {
   padding-left: 1.1rem;
 }
 
-.legende {
-  margin-top: 1.5rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-}

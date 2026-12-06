@@ -4,15 +4,13 @@ import { AKTUELL, JAHRGAENGE, jahrgang } from './domain/jahrgaenge'
 import { angebotFuer, ergaenzePflicht } from './domain/solver'
 import { SLOTS, leereWahl, type Jahrgang, type Wahl } from './domain/types'
 
-export type Modus = 'gefuehrt' | 'frei'
 export type Ansicht = 'wahl' | 'noten'
 export type Skala = 'noten' | 'punkte'
 
 export interface Zustand {
   /** Abiturjahr, dessen Kursangebot gilt. */
   abitur: number
-  modus: Modus
-  /** Kurswahl oder Notenrechner; der Modus der Kurswahl bleibt beim Wechsel erhalten. */
+  /** Kurswahl oder Notenrechner. */
   ansicht: Ansicht
   wahl: Wahl
   punkte: Punkte
@@ -44,7 +42,6 @@ function schreibeUrl(abitur: number) {
 
 const standard = (): Zustand => ({
   abitur: AKTUELL.abitur,
-  modus: 'gefuehrt',
   ansicht: 'wahl',
   wahl: leereWahl(),
   punkte: leerePunkte(),
@@ -58,7 +55,6 @@ function lade(): Zustand {
   try {
     const roh = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? 'null') as {
       abitur?: unknown
-      modus?: unknown
       ansicht?: unknown
       wahl?: Record<string, unknown>
       punkte?: Record<string, unknown>
@@ -73,7 +69,6 @@ function lade(): Zustand {
       const p = roh?.punkte?.[s.id]
       if (Number.isInteger(p) && (p as number) >= 0 && (p as number) <= MAX_PUNKTE) z.punkte[s.id] = p as number
     }
-    if (roh?.modus === 'frei') z.modus = 'frei'
     if (roh?.ansicht === 'noten') z.ansicht = 'noten'
     if (roh?.skala === 'punkte') z.skala = 'punkte'
     return z
@@ -96,11 +91,10 @@ export const wechsleJahrgang = (z: Zustand, abitur: number): Zustand => ({
   wahl: passend(jahrgang(abitur), z.wahl),
 })
 
-/** In der geführten Wahl sind statische Pflichtfächer immer eingetragen. */
-export const normalisiere = (z: Zustand): Zustand =>
-  z.modus === 'gefuehrt' ? { ...z, wahl: ergaenzePflicht(jahrgang(z.abitur), z.wahl) } : z
+/** Statische Pflichtfächer sind immer eingetragen. */
+export const normalisiere = (z: Zustand): Zustand => ({ ...z, wahl: ergaenzePflicht(jahrgang(z.abitur), z.wahl) })
 
-/** Modus, Wahl und Noten, im Browser des Nutzers gespeichert. */
+/** Jahrgang, Wahl und Noten, im Browser des Nutzers gespeichert. */
 export function useGespeicherterZustand() {
   const [zustand, setZustand] = useState(() => normalisiere(lade()))
   useEffect(() => schreibeUrl(zustand.abitur), [zustand.abitur])

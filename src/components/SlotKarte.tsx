@@ -1,24 +1,20 @@
-import { useState } from 'react'
 import type { SlotAnzeige } from '../anzeige'
 import { fach } from '../domain/faecher'
-import { AUFGABENFELD_LABEL, type Slot } from '../domain/types'
+import type { Slot } from '../domain/types'
+import { InfoKnopf } from './InfoKnopf'
 
 interface Props {
   slot: Slot
   gewaehlt: string | null
   anzeige: SlotAnzeige
-  zeigeFeld: boolean
   onWaehle: (id: string | null) => void
 }
 
-export function SlotKarte({ slot, gewaehlt, anzeige, zeigeFeld, onWaehle }: Props) {
+export function SlotKarte({ slot, gewaehlt, anzeige, onWaehle }: Props) {
   const { optionen, info, gesperrt } = anzeige
   // Das gewählte Fach bleibt sichtbar, auch wenn es nicht mehr zu den Optionen passt.
   const sichtbar = gewaehlt && !optionen.includes(gewaehlt) ? [gewaehlt, ...optionen] : optionen
   const titelId = `slot-${slot.id}`
-  const infoId = `info-${slot.id}`
-  // Antippen öffnet den Hinweis auch auf Touch-Geräten ohne Hover.
-  const [infoOffen, setInfoOffen] = useState(false)
 
   return (
     <div className={gewaehlt ? 'slot belegt' : 'slot'} role="group" aria-labelledby={titelId}>
@@ -34,22 +30,7 @@ export function SlotKarte({ slot, gewaehlt, anzeige, zeigeFeld, onWaehle }: Prop
           ) : (
             <span className="slot-wert">offen</span>
           )}
-          {info && (
-            <button
-              type="button"
-              className={infoOffen ? 'info offen' : 'info'}
-              aria-label="Hinweis"
-              aria-describedby={infoId}
-              aria-expanded={infoOffen}
-              onClick={() => setInfoOffen((o) => !o)}
-              onBlur={() => setInfoOffen(false)}
-            >
-              i
-              <span id={infoId} role="tooltip" className="tooltip">
-                {info}
-              </span>
-            </button>
-          )}
+          {info && <InfoKnopf text={info} />}
         </span>
       </div>
       {sichtbar.length === 0 ? (
@@ -57,7 +38,6 @@ export function SlotKarte({ slot, gewaehlt, anzeige, zeigeFeld, onWaehle }: Prop
       ) : (
         <div className="chips">
           {sichtbar.map((id) => {
-            const f = fach(id)
             const aktiv = id === gewaehlt
             return (
               <button
@@ -69,12 +49,7 @@ export function SlotKarte({ slot, gewaehlt, anzeige, zeigeFeld, onWaehle }: Prop
                 onClick={() => onWaehle(aktiv ? null : id)}
               >
                 {gesperrt && aktiv && <SchlossIcon />}
-                {f.name}
-                {zeigeFeld && (
-                  <span className="feld" title={`Aufgabenfeld ${AUFGABENFELD_LABEL[f.aufgabenfeld]}`}>
-                    {AUFGABENFELD_LABEL[f.aufgabenfeld]}
-                  </span>
-                )}
+                {fach(id).name}
               </button>
             )
           })}

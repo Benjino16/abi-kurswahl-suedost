@@ -14,7 +14,6 @@ import {
 } from '../domain/noten'
 import { SCHRIFTLICH, SLOTS, type Kategorie, type Slot, type SlotId, type Wahl } from '../domain/types'
 import type { Skala } from '../zustand'
-import { RegelListe } from './RegelStatus'
 import { Uebersicht, UebersichtKurse, type UebersichtStatus } from './Uebersicht'
 
 const KURSART: Record<Kategorie, string> = { lk: 'LK', gk: 'GK', mgk: 'mGK', ak: 'AK' }
@@ -178,20 +177,9 @@ function Ergebnis({ punkte, gesamt }: { punkte: Punkte; gesamt: number }) {
   const verstoesse = vollstaendig ? pruefeNoten(vollstaendig) : []
   const offen = SLOTS.filter((s) => punkte[s.id] === null).length
 
-  let zustand: 'ok' | 'fehler' | 'offen' = 'offen'
-  let titel = `Noch ${offen} von ${SLOTS.length} Kursen ohne Note`
-  let text = 'Sobald alle Kurse eine Note haben, werden Abiturnote und Bestehensregeln ausgewertet.'
-
-  if (vollstaendig && verstoesse.length === 0) {
-    zustand = 'ok'
-    titel = 'Bestanden'
-    text = 'Alle Bedingungen zum Bestehen sind erfüllt.'
-  } else if (vollstaendig) {
-    const anzahl = new Set(verstoesse.map((v) => v.regel.id)).size
-    zustand = 'fehler'
-    titel = 'Nicht bestanden'
-    text = anzahl === 1 ? '1 Bedingung ist nicht erfüllt.' : `${anzahl} Bedingungen sind nicht erfüllt.`
-  }
+  const zustand = !vollstaendig ? 'offen' : verstoesse.length === 0 ? 'ok' : 'fehler'
+  const titel =
+    zustand === 'offen' ? `Noch ${offen} von ${SLOTS.length} Kursen ohne Note` : zustand === 'ok' ? 'Bestanden' : 'Nicht bestanden'
 
   return (
     <section className={`status status-${zustand}`} aria-live="polite">
@@ -213,13 +201,38 @@ function Ergebnis({ punkte, gesamt }: { punkte: Punkte; gesamt: number }) {
         <span className="status-icon" aria-hidden="true">
           {zustand === 'ok' ? '✓' : zustand === 'fehler' ? '!' : offen}
         </span>
-        <div>
-          <h2>{titel}</h2>
-          <p>{text}</p>
-        </div>
+        <h2>{titel}</h2>
       </div>
 
-      <RegelListe regeln={NOTEN_REGELN} verstoesse={verstoesse} geprueft={vollstaendig !== null} />
+      <VerletzteRegeln verstoesse={verstoesse} />
     </section>
+  )
+}
+
+/** Nur die verletzten Bedingungen mit ihren Meldungen. */
+function VerletzteRegeln({ verstoesse }: { verstoesse: ReturnType<typeof pruefeNoten> }) {
+  const regeln = NOTEN_REGELN.filter((r) => verstoesse.some((v) => v.regel === r))
+  if (regeln.length === 0) return null
+  return (
+    <ul className="regeln">
+      {regeln.map((regel) => (
+        <li key={regel.id} className="regel">
+          <span className="regel-icon" aria-hidden="true">
+            ✕
+          </span>
+          <div>
+            <strong>{regel.titel}</strong>
+            <span className="regel-text">{regel.beschreibung}</span>
+            <ul className="meldungen">
+              {verstoesse
+                .filter((v) => v.regel === regel)
+                .map((v) => (
+                  <li key={v.meldung}>{v.meldung}</li>
+                ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
