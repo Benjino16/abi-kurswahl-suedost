@@ -28,6 +28,21 @@ describe('statische Pflicht', () => {
   })
 })
 
+describe('unsichere Kurse', () => {
+  const unsicher = { ...J, unsicher: { chemie: ['lk' as const] } }
+
+  it('markiert das Fach nur in der betroffenen Kursart', () => {
+    const a = gefuehrteAnzeige(unsicher, ergaenzePflicht(unsicher, leereWahl()))
+    expect(a.lk2.unsicher).toEqual(['chemie'])
+    expect(a.lk2.info).toMatch(/Chemie \(LK\) findet eventuell nicht statt/)
+    expect(a.gk1.unsicher).toEqual([])
+  })
+
+  it('markiert ohne Eintrag nichts', () => {
+    expect(Object.values(gefuehrteAnzeige(J, start())).every((s) => s.unsicher.length === 0)).toBe(true)
+  })
+})
+
 describe('gefuehrteAnzeige', () => {
   it('begrenzt den oberen LK auf die Pflichtgruppe, der untere zeigt alles', () => {
     const o = optionen(start())

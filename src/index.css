@@ -257,7 +257,6 @@ button:focus-visible {
   font-family: Georgia, serif;
 }
 
-.info:hover,
 .info:focus-visible {
   border-color: var(--accent-strong);
   color: var(--accent-strong);
@@ -293,10 +292,6 @@ button:focus-visible {
   cursor: default;
 }
 
-.chip:disabled:hover {
-  border-color: var(--accent-strong);
-}
-
 .slot-wert.einzig {
   color: var(--accent-strong);
   font-weight: 600;
@@ -329,8 +324,14 @@ button:focus-visible {
     border-color 0.15s;
 }
 
-.chip:hover {
-  border-color: var(--accent-strong);
+.unsicher-marke {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.chip[aria-pressed='true'] .unsicher-marke {
+  color: inherit;
 }
 
 .chip[aria-pressed='true'] {
@@ -423,6 +424,11 @@ button:focus-visible {
 .uebersicht-gruppe dd {
   margin: 0;
   font-weight: 600;
+}
+
+.uebersicht-unsicher {
+  color: var(--accent-strong);
+  font-size: 0.85em;
 }
 
 .uebersicht-gruppe dd.leer {

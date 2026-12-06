@@ -10,6 +10,13 @@ describe.each(JAHRGAENGE)('Abitur $abitur', (jahrgang) => {
     expect(Object.keys(jahrgang.angebot).filter((id) => !istFach(id))).toEqual([])
   })
 
+  it('markiert nur angebotene Kurse als unsicher', () => {
+    const fehlend = Object.entries(jahrgang.unsicher ?? {}).flatMap(([id, kategorien]) =>
+      kategorien.filter((k) => !jahrgang.angebot[id]?.includes(k)).map((k) => `${id} (${k})`),
+    )
+    expect(fehlend).toEqual([])
+  })
+
   it('lässt mindestens eine gültige Wahl zu', () => {
     expect(alleGueltigenWahlen(jahrgang).length).toBeGreaterThan(0)
   })

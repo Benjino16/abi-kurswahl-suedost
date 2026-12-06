@@ -1,16 +1,19 @@
 import { fach, oderListe, sortiert } from './domain/faecher'
+import { istUnsicher } from './domain/jahrgaenge'
 import {
   alleGueltigenWahlen,
   kleinsteGruppe,
   moeglicheFaecher,
   statischePflichtfaecher,
 } from './domain/solver'
-import { KATEGORIEN, SLOTS, type Jahrgang, type SlotId, type Wahl } from './domain/types'
+import { KATEGORIEN, KURSART, SLOTS, type Jahrgang, type SlotId, type Wahl } from './domain/types'
 
 export interface SlotAnzeige {
   optionen: string[]
   info?: string
   gesperrt?: boolean
+  /** Angezeigte Fächer, deren Kurs eventuell nicht stattfindet. */
+  unsicher: string[]
 }
 
 export type Anzeige = Record<SlotId, SlotAnzeige>
@@ -66,24 +69,29 @@ export function gefuehrteAnzeige(jahrgang: Jahrgang, wahl: Wahl): Anzeige {
     ),
   )
 
+  const basis = (s: (typeof SLOTS)[number]): Omit<SlotAnzeige, 'unsicher'> => {
+    const o = optionen[s.id]
+    if (gesperrt.has(s.id)) {
+      const name = fach(wahl[s.id]!).name
+      return {
+        optionen: [wahl[s.id]!],
+        gesperrt: true,
+        info: `${name} muss in jeder gültigen Wahl in dieser Kursart belegt werden und ist deshalb fest eingetragen.`,
+      }
+    }
+    if (o.length === 1) return { optionen: o, info: `Bei deiner bisherigen Auswahl bleibt hier nur ${fach(o[0]).name}.` }
+    return { optionen: o, info: gruppenInfo[s.id] }
+  }
+
   return Object.fromEntries(
     SLOTS.map((s) => {
-      const o = optionen[s.id]
-      if (gesperrt.has(s.id)) {
-        const name = fach(wahl[s.id]!).name
-        return [
-          s.id,
-          {
-            optionen: [wahl[s.id]!],
-            gesperrt: true,
-            info: `${name} muss in jeder gültigen Wahl in dieser Kursart belegt werden und ist deshalb fest eingetragen.`,
-          },
-        ]
-      }
-      if (o.length === 1) {
-        return [s.id, { optionen: o, info: `Bei deiner bisherigen Auswahl bleibt hier nur ${fach(o[0]).name}.` }]
-      }
-      return [s.id, { optionen: o, info: gruppenInfo[s.id] }]
+      const b = basis(s)
+      // Auch ein gewähltes Fach, das nicht mehr unter den Optionen ist, bleibt sichtbar und wird markiert.
+      const sichtbar = wahl[s.id] === null ? b.optionen : [...b.optionen, wahl[s.id]!]
+      const unsicher = sortiert(sichtbar.filter((id) => istUnsicher(jahrgang, id, s.kategorie)))
+      const hinweise = unsicher.map((id) => `${fach(id).name} (${KURSART[s.kategorie]}) findet eventuell nicht statt.`)
+      const info = [b.info, ...hinweise].filter(Boolean).join(' ') || undefined
+      return [s.id, { ...b, info, unsicher }]
     }),
   ) as Anzeige
 }

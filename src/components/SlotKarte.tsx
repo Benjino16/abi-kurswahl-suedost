@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function SlotKarte({ slot, gewaehlt, anzeige, onWaehle }: Props) {
-  const { optionen, info, gesperrt } = anzeige
+  const { optionen, info, gesperrt, unsicher } = anzeige
   // Das gewählte Fach bleibt sichtbar, auch wenn es nicht mehr zu den Optionen passt.
   const sichtbar = gewaehlt && !optionen.includes(gewaehlt) ? [gewaehlt, ...optionen] : optionen
   const titelId = `slot-${slot.id}`
@@ -39,6 +39,7 @@ export function SlotKarte({ slot, gewaehlt, anzeige, onWaehle }: Props) {
         <div className="chips">
           {sichtbar.map((id) => {
             const aktiv = id === gewaehlt
+            const fraglich = unsicher.includes(id)
             return (
               <button
                 key={id}
@@ -50,6 +51,11 @@ export function SlotKarte({ slot, gewaehlt, anzeige, onWaehle }: Props) {
               >
                 {gesperrt && aktiv && <SchlossIcon />}
                 {fach(id).name}
+                {fraglich && (
+                  <span className="unsicher-marke" role="img" aria-label="findet eventuell nicht statt">
+                    ?
+                  </span>
+                )}
               </button>
             )
           })}

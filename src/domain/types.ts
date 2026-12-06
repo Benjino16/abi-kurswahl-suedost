@@ -8,6 +8,9 @@ export const KATEGORIEN: { id: Kategorie; label: string }[] = [
   { id: 'ak', label: 'Anrechnungskurse' },
 ]
 
+/** Kurzbezeichnung der Kursart, z. B. für „Chemie (LK)“. */
+export const KURSART: Record<Kategorie, string> = { lk: 'LK', gk: 'GK', mgk: 'mGK', ak: 'AK' }
+
 export const ALLE: readonly Kategorie[] = ['lk', 'gk', 'mgk', 'ak']
 /** Kursarten, deren Fächer schriftlich geprüft werden. */
 export const SCHRIFTLICH: readonly Kategorie[] = ['lk', 'gk']
@@ -48,6 +51,8 @@ export interface Fach {
 export interface Jahrgang {
   abitur: number
   angebot: Record<string, Kategorie[]>
+  /** Angebotene Kurse, die eventuell nicht stattfinden; vor Abschluss des Jahrgangs auflösen. */
+  unsicher?: Record<string, Kategorie[]>
 }
 
 /** Pro Slot die gewählte Fach-ID (oder `null`, wenn noch leer). */

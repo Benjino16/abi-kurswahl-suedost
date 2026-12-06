@@ -97,7 +97,7 @@ function App() {
             ))}
           </div>
 
-          <KurswahlUebersicht wahl={wahl} />
+          <KurswahlUebersicht wahl={wahl} jahrgang={j} />
         </>
       )}
 

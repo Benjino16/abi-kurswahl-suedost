@@ -12,11 +12,9 @@ import {
   vollstaendigePunkte,
   type Punkte,
 } from '../domain/noten'
-import { SCHRIFTLICH, SLOTS, type Kategorie, type Slot, type SlotId, type Wahl } from '../domain/types'
+import { KURSART, SCHRIFTLICH, SLOTS, type Slot, type SlotId, type Wahl } from '../domain/types'
 import type { Skala } from '../zustand'
 import { Uebersicht, UebersichtKurse, type UebersichtStatus } from './Uebersicht'
-
-const KURSART: Record<Kategorie, string> = { lk: 'LK', gk: 'GK', mgk: 'mGK', ak: 'AK' }
 
 const GRUPPEN = [
   { titel: 'Schriftlich', slots: SLOTS.filter((s) => SCHRIFTLICH.includes(s.kategorie)), minimum: MIN_SCHRIFTLICH },
