@@ -169,6 +169,17 @@ button:focus-visible {
   color: var(--muted);
 }
 
+.farbschema-icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .farbschema:hover {
   color: var(--accent-strong);
   border-color: var(--accent);
@@ -225,7 +236,6 @@ button:focus-visible {
   .farbschema {
     width: 2.5rem;
     padding: 0;
-    font-size: 1.1rem;
   }
 
   .farbschema-text {
