@@ -570,23 +570,40 @@ button:focus-visible {
   margin: 0.75rem 0 0;
 }
 
+.hinweis h3 {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+
+.hinweis h3 + p {
+  margin-top: 0.25rem;
+}
+
 .hinweis a {
   color: var(--accent-strong);
   font-weight: 600;
 }
 
-.kontakt-knopf {
-  display: block;
-  margin: 0.75rem auto 0;
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.footer-links > button,
+.footer-links > a {
   padding: 0.25rem 0.5rem;
   border: 0;
   background: transparent;
   color: var(--muted);
+  font-size: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.kontakt-knopf:hover {
+.footer-links > button:hover,
+.footer-links > a:hover {
   color: var(--accent-strong);
 }
 

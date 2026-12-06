@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { gefuehrteAnzeige } from './anzeige'
+import { Datenschutz } from './components/Datenschutz'
 import { FarbschemaKnopf } from './components/FarbschemaKnopf'
 import { Hinweis } from './components/Hinweis'
 import { Kontakt } from './components/Kontakt'
@@ -132,7 +133,13 @@ function App() {
               ))}
             </select>
           </label>
-          <Kontakt abitur={abitur} />
+          <div className="footer-links">
+            <Kontakt abitur={abitur} />
+            <Datenschutz />
+            <a href="https://github.com/Benjino16/abi-kurswahl-suedost" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
         </footer>
       </main>
     </>
