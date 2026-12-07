@@ -12,8 +12,8 @@ interface Props {
 
 export function SlotKarte({ slot, gewaehlt, anzeige, onWaehle }: Props) {
   const { optionen, info, gesperrt, unsicher } = anzeige
-  // Das gewählte Fach bleibt sichtbar, auch wenn es nicht mehr zu den Optionen passt.
-  const sichtbar = gewaehlt && !optionen.includes(gewaehlt) ? [gewaehlt, ...optionen] : optionen
+  // Das gewählte Fach steht vorn und bleibt sichtbar, auch wenn es nicht mehr zu den Optionen passt.
+  const sichtbar = gewaehlt ? [gewaehlt, ...optionen.filter((id) => id !== gewaehlt)] : optionen
   const titelId = `slot-${slot.id}`
 
   return (
