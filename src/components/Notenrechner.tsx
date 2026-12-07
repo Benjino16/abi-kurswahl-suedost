@@ -52,7 +52,7 @@ export function Notenrechner({ wahl, punkte, skala, onPunkte, onSkala }: Props) 
         </div>
       </div>
 
-      <div className="rechner">
+      <div className="raster">
         {GRUPPEN.map((g) => (
           <section key={g.titel} className="rechner-gruppe">
             <div className="rechner-kopf">
