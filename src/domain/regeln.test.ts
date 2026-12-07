@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pruefeWahl } from './regeln'
-import { alleGueltigenWahlen, istVervollstaendigbar, moeglicheFaecher } from './solver'
+import {
+  alleGueltigenWahlen,
+  eindeutigeKombinationen,
+  istVervollstaendigbar,
+  moeglicheFaecher,
+  zaehleKombinationen,
+} from './solver'
 import { TEST_JAHRGANG as J } from './testJahrgang'
 import { leereWahl, type Wahl } from './types'
 
@@ -99,5 +105,36 @@ describe('solver', () => {
   it('erkennt nicht mehr vervollständigbare Teilwahlen', () => {
     expect(istVervollstaendigbar(J, { ...leereWahl(), mgk1: 'politik', mgk2: 'geografie' })).toBe(false)
     expect(istVervollstaendigbar(J, { ...leereWahl(), lk1: 'mathe' })).toBe(true)
+  })
+})
+
+describe('zaehleKombinationen', () => {
+  it('zählt vertauschte Slots einer Kursart nur einmal', () => {
+    const { gesamt } = zaehleKombinationen(J, leereWahl())
+    expect(gesamt).toBe(eindeutigeKombinationen(J).length)
+    // Jede Kombination taucht in den geordneten Wahlen einmal pro Slot-Reihenfolge der vier Kursarten auf.
+    expect(alleGueltigenWahlen(J).length).toBe(gesamt * 2 ** 4)
+  })
+
+  it('lässt ohne Auswahl alle Kombinationen offen', () => {
+    const { gesamt, moeglich } = zaehleKombinationen(J, leereWahl())
+    expect(moeglich).toBe(gesamt)
+  })
+
+  it('hängt nicht davon ab, in welchem Slot ein Fach steht', () => {
+    const lk1 = zaehleKombinationen(J, { ...leereWahl(), lk1: 'deutsch' }).moeglich
+    expect(zaehleKombinationen(J, { ...leereWahl(), lk2: 'deutsch' }).moeglich).toBe(lk1)
+    expect(lk1).toBeLessThan(zaehleKombinationen(J, leereWahl()).gesamt)
+    const paar = zaehleKombinationen(J, { ...leereWahl(), lk1: 'deutsch', lk2: 'englisch' }).moeglich
+    expect(zaehleKombinationen(J, { ...leereWahl(), lk1: 'englisch', lk2: 'deutsch' }).moeglich).toBe(paar)
+  })
+
+  it('lässt nach einer vollständigen gültigen Wahl genau eine Kombination übrig', () => {
+    expect(zaehleKombinationen(J, alleGueltigenWahlen(J)[0]).moeglich).toBe(1)
+  })
+
+  it('meldet keine Kombination für Sackgassen und doppelte Fächer', () => {
+    expect(zaehleKombinationen(J, { ...leereWahl(), mgk1: 'politik', mgk2: 'geografie' }).moeglich).toBe(0)
+    expect(zaehleKombinationen(J, { ...leereWahl(), lk1: 'deutsch', lk2: 'deutsch' }).moeglich).toBe(0)
   })
 })

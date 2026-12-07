@@ -9,7 +9,7 @@ import { SlotKarte } from './components/SlotKarte'
 import { KurswahlUebersicht } from './components/Uebersicht'
 import { AKTUELL, JAHRGAENGE, jahrgang } from './domain/jahrgaenge'
 import { leerePunkte } from './domain/noten'
-import { istVervollstaendigbar } from './domain/solver'
+import { istVervollstaendigbar, zaehleKombinationen } from './domain/solver'
 import { KATEGORIEN, SLOTS, leereWahl, type SlotId } from './domain/types'
 import { normalisiere, useGespeicherterZustand, wechsleJahrgang, type Ansicht } from './zustand'
 
@@ -32,6 +32,7 @@ function App() {
 
   const anzeige = useMemo(() => gefuehrteAnzeige(j, wahl), [j, wahl])
   const sackgasse = ansicht === 'wahl' && !istVervollstaendigbar(j, wahl)
+  const kombinationen = useMemo(() => zaehleKombinationen(j, wahl), [j, wahl])
 
   const waehle = (slot: SlotId, id: string | null) => setZustand((z) => ({ ...z, wahl: { ...z.wahl, [slot]: id } }))
   const setAnsicht = (a: Ansicht) => setZustand((z) => ({ ...z, ansicht: a }))
@@ -117,6 +118,11 @@ function App() {
                 </section>
               ))}
             </div>
+
+            <p className="kombinationen" aria-live="polite">
+              Insgesamt {kombinationen.gesamt} gültige Kombinationen, mit deiner aktuellen Auswahl noch{' '}
+              <strong>{kombinationen.moeglich}</strong>
+            </p>
 
             <KurswahlUebersicht wahl={wahl} jahrgang={j} />
           </>

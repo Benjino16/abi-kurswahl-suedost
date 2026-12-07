@@ -880,3 +880,14 @@ button:focus-visible {
   padding-left: 1.1rem;
 }
 
+/* Kombinationszähler unter dem Raster */
+
+.kombinationen {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.kombinationen strong {
+  color: var(--text);
+}

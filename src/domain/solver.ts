@@ -122,6 +122,48 @@ export function ergaenzePflicht(jahrgang: Jahrgang, wahl: Wahl): Wahl {
   return neu
 }
 
+/** Pro Kursart die Fächer einer Wahl, unabhängig davon, in welchem Slot sie stehen. */
+type Kombination = Record<Kategorie, string[]>
+
+const kombination = (wahl: Wahl): Kombination =>
+  Object.fromEntries(
+    KATEGORIEN.map((k) => [
+      k.id,
+      SLOTS.filter((s) => s.kategorie === k.id && wahl[s.id] !== null).map((s) => wahl[s.id]!),
+    ]),
+  ) as Kombination
+
+const kombinationenCache = new WeakMap<Jahrgang, Kombination[]>()
+
+/**
+ * Alle gültigen Wahlen ohne Doppelungen durch die Slot-Reihenfolge:
+ * LK 1 Deutsch und LK 2 Englisch ist dieselbe Kombination wie umgekehrt.
+ */
+export function eindeutigeKombinationen(jahrgang: Jahrgang): Kombination[] {
+  const vorhanden = kombinationenCache.get(jahrgang)
+  if (vorhanden) return vorhanden
+  const eindeutig = new Map<string, Kombination>()
+  for (const wahl of alleGueltigenWahlen(jahrgang)) {
+    const k = kombination(wahl)
+    eindeutig.set(KATEGORIEN.map((kat) => [...k[kat.id]].sort().join('+')).join('|'), k)
+  }
+  const ergebnis = [...eindeutig.values()]
+  kombinationenCache.set(jahrgang, ergebnis)
+  return ergebnis
+}
+
+/** Anzahl gültiger Kombinationen insgesamt und davon noch mit der (Teil-)Wahl erreichbar. */
+export function zaehleKombinationen(jahrgang: Jahrgang, wahl: Wahl) {
+  const alle = eindeutigeKombinationen(jahrgang)
+  const gewaehlt = kombination(wahl)
+  // Pro Kursart müssen die gewählten Fächer in der Kombination stecken, egal in welchem Slot.
+  const passt = (k: Kombination) =>
+    KATEGORIEN.every((kat) =>
+      gewaehlt[kat.id].every((id, i) => k[kat.id].includes(id) && gewaehlt[kat.id].indexOf(id) === i),
+    )
+  return { gesamt: alle.length, moeglich: alle.filter(passt).length }
+}
+
 /** Lässt sich die (Teil-)Wahl noch regelkonform vervollständigen? */
 export const istVervollstaendigbar = (jahrgang: Jahrgang, wahl: Wahl) =>
   alleGueltigenWahlen(jahrgang).some((k) => SLOTS.every((s) => wahl[s.id] === null || k[s.id] === wahl[s.id]))
