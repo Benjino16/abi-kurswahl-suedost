@@ -259,9 +259,10 @@ button:focus-visible {
 
 /* Slots */
 
+/* Spaltenbreite mind. 16rem; Breakpoints = Rasterbreite + 2rem Seitenabstand von main. Drei Spalten gibt es bewusst nicht. */
 .raster {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: 1fr;
   gap: 1rem;
 }
 
@@ -271,6 +272,30 @@ button:focus-visible {
   grid-row: span 3;
   grid-template-rows: subgrid;
   row-gap: 0.75rem;
+}
+
+/* Zwei Spalten: je eine Kursart pro Zeile, ihre beiden Slots nebeneinander. */
+@media (min-width: 35rem) and (max-width: 68.99rem) {
+  .raster {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kategorie {
+    grid-column: 1 / -1;
+    grid-row: span 2;
+    grid-template-columns: subgrid;
+  }
+
+  .kategorie h2 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Vier Spalten: je eine Kursart pro Spalte, ihre Slots untereinander. */
+@media (min-width: 69rem) {
+  .raster {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .kategorie h2 {
