@@ -24,6 +24,21 @@ export const JAHRGAENGE: Jahrgang[] = [
     },
   },
   {
+    abitur: 2025,
+    angebot: {
+      deutsch: ['lk', 'gk', 'mgk'],
+      englisch: ['lk', 'gk', 'mgk'],
+      russisch: ['mgk'],
+      kunst: ['lk'],
+      ds: ['ak'],
+      geografie: ['gk', 'mgk', 'ak'],
+      politik: ['gk', 'ak'],
+      mathe: ['lk', 'gk'],
+      biologie: ['lk', 'ak'],
+      chemie: ['lk', 'ak'],
+    },
+  },
+  {
     abitur: 2023,
     angebot: {
       deutsch: ['lk', 'gk', 'mgk'],
